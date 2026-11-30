@@ -169,8 +169,11 @@ perguntas que ela faz.**
 
 Com a reserva das 08:00 às 10:00 na tela, selecione 10:00 como início.
 
-- O contador diz que o horário está indisponível.
-- O envio aceita a reserva.
+- O aviso diz "2 de 6 horários indisponíveis": conta o 10:00 como ocupado.
+- A lista de horários só marca o 08:00 como ocupado, e o envio aceita a reserva às 10:00.
+- Na v2, com os mesmos dados, o aviso diz "1 de 6".
+
+Recarregue a página (F5) antes: uma reserva feita na demonstração anterior muda o contador.
 
 Mostre as três cópias da regra em `ReservaV1.jsx` e aponte o `<=` da terceira.
 Rode `npm test` e mostre `divergencia.test.js` fixando o comportamento.
