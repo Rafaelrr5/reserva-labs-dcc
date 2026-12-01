@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import ReservaV1 from './v1/ReservaV1.jsx';
 import ReservaV2 from './v2/ReservaV2.jsx';
+import ReservaV1Ajustada from './v1-ajustada/ReservaV1Ajustada.jsx';
 
-// ponytail: roteamento por hash em vez de react-router. Sao duas rotas fixas
+// ponytail: roteamento por hash em vez de react-router. Sao tres rotas fixas
 // e sem parametros; uma dependencia inteira nao se paga aqui.
 export default function App() {
   const [rota, setRota] = useState(() => window.location.hash || '#/v1');
@@ -13,7 +14,8 @@ export default function App() {
     return () => window.removeEventListener('hashchange', aoTrocar);
   }, []);
 
-  const versao = rota.startsWith('#/v2') ? 'v2' : 'v1';
+  // #/v1-ajustada fica fora do menu: e o experimento de npm run auditoria:experimento.
+  const versao = rota.startsWith('#/v2') ? 'v2' : rota.startsWith('#/v1-ajustada') ? 'v1-ajustada' : 'v1';
 
   return (
     <>
@@ -25,7 +27,7 @@ export default function App() {
           Versao 2
         </a>
       </nav>
-      {versao === 'v2' ? <ReservaV2 /> : <ReservaV1 />}
+      {versao === 'v2' ? <ReservaV2 /> : versao === 'v1-ajustada' ? <ReservaV1Ajustada /> : <ReservaV1 />}
     </>
   );
 }

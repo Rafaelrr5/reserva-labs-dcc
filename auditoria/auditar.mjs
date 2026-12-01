@@ -5,150 +5,14 @@
 // A explicacao esta em docs/qualidade.md.
 //
 // Uso:  npm run auditoria
-// Sai com codigo 1 se a v2 nao for melhor que a v1 em ambos os instrumentos.
+// Sai com codigo 1 se a v2 nao superar a v1 na nota, nas violacoes do axe e na
+// tarefa por teclado.
 
 import { chromium } from 'playwright';
-import { AxeBuilder } from '@axe-core/playwright';
-import lighthouse from 'lighthouse';
 import { writeFileSync, mkdirSync } from 'node:fs';
+import { PORTA_DEBUG, LIMITE_DE_TABS, medirTudo } from './medidas.mjs';
 
-const BASE = process.env.BASE_URL ?? 'http://localhost:4173';
 const VERSOES = ['v1', 'v2'];
-const PORTA_DEBUG = 9222;
-
-async function medirAxe(contexto, versao) {
-  const pagina = await contexto.newPage();
-  await pagina.goto(`${BASE}/#/${versao}`, { waitUntil: 'load' });
-  await pagina.waitForSelector('[data-testid="form-reserva"]');
-
-  const resultado = await new AxeBuilder({ page: pagina })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze();
-
-  await pagina.close();
-
-  return {
-    versaoAxe: resultado.testEngine.version,
-    violacoes: resultado.violations.map((v) => ({
-      regra: v.id,
-      impacto: v.impact,
-      nos: v.nodes.length,
-      descricao: v.help,
-    })),
-    totalNos: resultado.violations.reduce((s, v) => s + v.nodes.length, 0),
-    incompletos: resultado.incomplete.length,
-  };
-}
-
-// Verificacao por teclado: o que nenhuma das duas ferramentas detecta.
-//
-// Na v1 o acionador da reserva e uma <div onClick>. Nao existe regra violada:
-// para o motor de acessibilidade aquilo e uma div comum, e div nao precisa ser
-// focavel. A falha so aparece quando alguem tenta usar o teclado.
-async function medirTeclado(contexto, versao) {
-  const pagina = await contexto.newPage();
-  await pagina.goto(`${BASE}/#/${versao}`, { waitUntil: 'load' });
-  await pagina.waitForSelector('[data-testid="form-reserva"]');
-
-  const acionador = pagina.locator('[data-testid="botao-reservar"]');
-  await acionador.focus().catch(() => {});
-
-  const recebeFoco = await acionador.evaluate((el) => el === document.activeElement);
-
-  // Tenta chegar la so com Tab, a partir do inicio do documento.
-  await pagina.evaluate(() => document.body.focus());
-  let alcancavelPorTab = false;
-  for (let i = 0; i < 40 && !alcancavelPorTab; i++) {
-    await pagina.keyboard.press('Tab');
-    alcancavelPorTab = await acionador.evaluate((el) => el === document.activeElement);
-  }
-
-  await pagina.close();
-  return { recebeFoco, alcancavelPorTab };
-}
-
-// Tarefa completa usando SOMENTE o teclado.
-//
-// Medida de IHC, nao de conformidade: nao pergunta "que regra foi violada",
-// pergunta "a pessoa consegue concluir o que veio fazer". O roteiro percorre
-// o formulario com Tab, preenche, aciona com Enter e confere se a reserva
-// realmente entrou na lista.
-async function medirTarefaPorTeclado(contexto, versao) {
-  const pagina = await contexto.newPage();
-  await pagina.goto(`${BASE}/#/${versao}`, { waitUntil: 'load' });
-  await pagina.waitForSelector('[data-testid="form-reserva"]');
-
-  const linhas = () => pagina.locator('[data-testid="lista-reservas"] tbody tr').count();
-  const antes = await linhas();
-
-  const marcador = () =>
-    pagina.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? null);
-
-  await pagina.evaluate(() => document.body.focus());
-
-  let paradas = 0;
-  let acionou = false;
-
-  for (let i = 0; i < 40 && !acionou; i++) {
-    await pagina.keyboard.press('Tab');
-    const atual = await marcador();
-    if (atual) paradas++;
-
-    if (atual === 'campo-horario') {
-      // 08:00 conflita com a reserva existente; desce duas opcoes ate 13:00.
-      await pagina.keyboard.press('ArrowDown');
-      await pagina.keyboard.press('ArrowDown');
-    }
-    if (atual === 'campo-responsavel') {
-      await pagina.keyboard.type('Teste por teclado');
-    }
-    if (atual === 'botao-reservar') {
-      await pagina.keyboard.press('Enter');
-      acionou = true;
-    }
-  }
-
-  await pagina.waitForTimeout(300);
-  const depois = await linhas();
-  await pagina.close();
-
-  return {
-    paradasNoFormulario: paradas,
-    acionadorAlcancado: acionou,
-    reservaRegistrada: depois > antes,
-  };
-}
-
-async function medirLighthouse(versao) {
-  const { lhr } = await lighthouse(`${BASE}/#/${versao}`, {
-    port: PORTA_DEBUG,
-    output: 'json',
-    logLevel: 'error',
-    onlyCategories: ['accessibility'],
-  });
-
-  const auditorias = lhr.categories.accessibility.auditRefs
-    .filter((ref) => ref.weight > 0)
-    .map((ref) => ({ ...ref, audit: lhr.audits[ref.id] }))
-    .filter(({ audit }) => audit.score !== null);
-
-  const pesoAplicavel = auditorias.reduce((s, a) => s + a.weight, 0);
-
-  return {
-    versaoLighthouse: lhr.lighthouseVersion,
-    nota: Math.round(lhr.categories.accessibility.score * 100),
-    pesoAplicavel,
-    reprovadas: auditorias
-      .filter(({ audit }) => audit.score === 0)
-      .map((a) => ({
-        regra: a.id,
-        peso: a.weight,
-        pontosPerdidos: Number(((a.weight / pesoAplicavel) * 100).toFixed(1)),
-        nos: a.audit.details?.items?.length ?? 0,
-      }))
-      .sort((a, b) => b.pontosPerdidos - a.pontosPerdidos),
-  };
-}
 
 function imprimirComparativo(medidas) {
   const [v1, v2] = VERSOES.map((v) => medidas[v]);
@@ -177,7 +41,8 @@ function imprimirComparativo(medidas) {
     );
     console.log(
       `      tarefa completa so com teclado: ${tf.reservaRegistrada ? 'CONCLUIDA' : 'IMPOSSIVEL'}` +
-        `   (paradas de foco no formulario: ${tf.paradasNoFormulario})`
+        `   (${tf.tabs} Tabs, ${tf.elementosComFoco} elementos diferentes com foco` +
+        `${tf.acionadorAlcancado ? ')' : `, nunca o botao; limite de ${LIMITE_DE_TABS})`}`
     );
   }
   console.log('  O acionador da v1 e uma <div>: nao ha regra violada, so funcao ausente.');
@@ -207,12 +72,7 @@ const medidas = {};
 
 try {
   for (const versao of VERSOES) {
-    medidas[versao] = {
-      axe: await medirAxe(contexto, versao),
-      teclado: await medirTeclado(contexto, versao),
-      tarefa: await medirTarefaPorTeclado(contexto, versao),
-      lh: await medirLighthouse(versao),
-    };
+    medidas[versao] = await medirTudo(contexto, versao);
   }
 } finally {
   await navegador.close();

@@ -10,7 +10,8 @@
     "preview": "vite preview --port 4173",
     "test": "vitest run",
     "test:watch": "vitest",
-    "auditoria": "node auditoria/auditar.mjs"
+    "auditoria": "node auditoria/auditar.mjs",
+    "auditoria:experimento": "node auditoria/experimento.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",

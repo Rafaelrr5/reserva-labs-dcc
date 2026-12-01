@@ -68,6 +68,12 @@ td {
   font-size: 0.85rem;
 }
 
+/* Experimento #/v1-ajustada: so o contraste corrigido (ver ReservaV1Ajustada.jsx) */
+.v1-ajustada .v1-auxiliar,
+.v1-ajustada .v1-erro {
+  color: #555555;
+}
+
 .v1-rotulo {
   font-weight: 600;
   margin-bottom: 0.25rem;
