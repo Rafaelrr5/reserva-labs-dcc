@@ -24,8 +24,8 @@ real — escolher laboratório, dia e horário, informar o responsável, confirm
 usando **apenas o teclado**, e verifica se a reserva apareceu na lista.
 
 ```
-v1: tarefa completa so com teclado: IMPOSSIVEL   (paradas de foco: 22)
-v2: tarefa completa so com teclado: CONCLUIDA    (paradas de foco: 6)
+v1: tarefa completa so com teclado: IMPOSSIVEL   (40 Tabs, 8 elementos diferentes com foco, nunca o botao)
+v2: tarefa completa so com teclado: CONCLUIDA    (9 Tabs, 9 elementos diferentes com foco)
 ```
 
 Os dois números dizem coisas distintas.
@@ -34,13 +34,15 @@ Os dois números dizem coisas distintas.
 mouse simplesmente não reserva. Não é lentidão, é barreira: o acionador é uma
 `<div>`, nunca recebe foco, e não há caminho de teclado até a ação.
 
-**As 22 paradas são um custo de interação.** O foco percorre 22 elementos sem
-nunca chegar ao destino — a pessoa navega, navega, e o ciclo recomeça. Na v2,
-seis paradas cobrem os seis campos e chegam ao botão.
+**Os 40 Tabs são a prova de que não há caminho.** A página da v1 tem 8
+elementos que recebem foco (os dois links do topo e os seis campos). Em 40 Tabs
+o foco dá mais de quatro voltas por eles e nunca para no botão. Na v2, 9 Tabs
+levam do topo até o botão.
 
 Isto se conecta com a **teoria da ação de Norman**: a v1 quebra o estágio de
 execução (não há como acionar) e, no golfo de avaliação, ainda dá sinal
-contraditório — o contador anuncia um horário como ocupado que o envio aceita.
+contraditório — o contador anuncia dois horários indisponíveis enquanto a
+lista mostra um só.
 
 ## 2. Affordance falsa
 
@@ -94,14 +96,15 @@ que fecha o golfo de avaliação aberto no item 1.
 
 ## 5. Consistência interna
 
-A v1 responde duas coisas diferentes para a mesma pergunta: com uma reserva das
-08:00 às 10:00, o contador anuncia as 10:00 como indisponível e o envio aceita
-a reserva.
+A v1 responde duas coisas diferentes para a mesma pergunta. Com uma reserva das
+08:00 às 10:00, a lista de horários marca só 08:00 como ocupado e o envio aceita
+uma reserva às 10:00 — corretamente. O contador, abaixo, diz "2 de 6 horários
+indisponíveis": conta as 10:00, mas não diz isso em lugar nenhum.
 
-Do ponto de vista de IHC isso é pior que um erro honesto. O sistema ensina um
-modelo mental ("10:00 está ocupado") e depois contradiz esse modelo. A pessoa
-não sabe em qual das duas informações confiar — e a que ela mais provavelmente
-acredita é a que a impede de agir.
+Do ponto de vista de IHC, a pessoa vê um horário ocupado e lê que são dois. Não
+há como descobrir qual é o segundo, nem em qual das duas informações confiar. A
+inconsistência é pequena na tela e é exatamente por isso que passa: ninguém
+conta as opções de uma lista para conferir um contador.
 
 A causa é de manutenção, não de interface: a regra está copiada em três lugares
 e uma cópia diverge. Detalhado em [`manutencao.md`](manutencao.md).
@@ -109,7 +112,7 @@ e uma cópia diverge. Detalhado em [`manutencao.md`](manutencao.md).
 ## 6. O que a automação de IHC não alcança
 
 Esta auditoria mede **eficácia** (a tarefa se conclui?) e um proxy de
-**esforço** (quantas paradas de foco). Não mede:
+**esforço** (quantos Tabs até o botão). Não mede:
 
 - satisfação, confiança ou frustração;
 - se os rótulos fazem sentido no vocabulário de quem reserva laboratório;

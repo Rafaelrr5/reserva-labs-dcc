@@ -38,11 +38,13 @@ src/
     TabelaReservas.jsx  Lista das reservas.
     formatacao.js   Nome do laboratório e data em formato legível.
 
-  App.jsx           Alterna entre #/v1 e #/v2.
+  App.jsx           Alterna entre #/v1 e #/v2 (e #/v1-ajustada, fora do menu).
   estilos.css       Aparência das duas; inclui as cores propositalmente ruins da v1.
 
 auditoria/
+  medidas.mjs       As quatro medições, usadas pelos dois scripts abaixo.
   auditar.mjs       Mede as duas versões e compara. Detalhado abaixo.
+  experimento.mjs   Mede a v1 corrigida só no que as ferramentas apontam.
 
 docs/               Os capítulos do documento-texto.
 relatorios/         Saída da auditoria em JSON (não versionado).
@@ -92,10 +94,14 @@ Execução de 21/09/2026, axe-core 4.13.0, Lighthouse 13.5.0.
 ```
 Lighthouse    v1  78/100                      v2  100/100
 axe-core      v1  3 violações / 8 elementos   v2  0
-Tarefa por    v1  IMPOSSÍVEL (22 paradas)     v2  CONCLUÍDA (6 paradas)
+Tarefa por    v1  IMPOSSÍVEL (40 Tabs)        v2  CONCLUÍDA (9 Tabs)
   teclado
 Testes        19 passando
 ```
+
+Experimento (`npm run auditoria:experimento`): a v1 com só os 8 ajustes que as
+ferramentas pedem tira Lighthouse 100 e axe zero, e a tarefa por teclado
+continua impossível.
 
 ## Decisões de projeto e o que ficou de fora
 
@@ -106,7 +112,7 @@ contribuir para o argumento.
 **Duas rotas, não dois aplicativos.** Garante que a comparação use a mesma
 entrada, o mesmo navegador e a mesma build.
 
-**Roteamento por hash, não uma biblioteca.** São duas rotas fixas, sem
+**Roteamento por hash, não uma biblioteca.** São três rotas fixas (duas no menu e a do experimento), sem
 parâmetros.
 
 **Sem integração contínua.** O portão de qualidade é o código de saída do

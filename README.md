@@ -21,13 +21,17 @@ seja feita sobre o mesmo dado e o mesmo navegador.
 |---|---|---|
 | Nota Lighthouse (acessibilidade) | 78/100 | 100/100 |
 | Violações axe-core | 3 regras, 8 elementos | 0 |
-| **Tarefa concluída só com teclado** | **impossível** (22 paradas de foco) | concluída (6 paradas) |
+| **Tarefa concluída só com teclado** | **impossível** (40 Tabs, nunca o botão) | concluída (9 Tabs) |
 | Testes de unidade | — | 19 passando |
 
 O achado central: **o defeito mais grave da v1 — a reserva impossível de
 concluir pelo teclado — não foi detectado por nenhuma das duas ferramentas.**
 Não existe regra violada quando o elemento que seria verificado nem existe.
 Explicado em [`docs/qualidade.md`](docs/qualidade.md).
+
+E a nota não vê o botão: corrigindo na v1 só o que as ferramentas apontam (8
+ajustes, `src/v1-ajustada/`), o Lighthouse dá 100, o axe dá zero e a reserva
+pelo teclado continua impossível (`npm run auditoria:experimento`).
 
 ## Como rodar
 
@@ -38,9 +42,10 @@ npm run dev          # http://localhost:5173
 npm test             # 19 testes de unidade
 npm run build && npm run preview
 npm run auditoria    # compara as duas versões; falha se a v2 regredir
+npm run auditoria:experimento   # v1 corrigida só no que as ferramentas apontam
 ```
 
-A auditoria precisa do `preview` rodando em outra aba.
+As duas auditorias precisam do `preview` rodando em outra aba.
 
 ## Documentação
 

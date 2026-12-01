@@ -79,7 +79,11 @@ O objetivo aqui é só dar nome às coisas antes de mostrá-las.
 
 *Slides 13 e 14 mostram as telas e o código, caso a demonstração ao vivo falhe.*
 
-Abra `#/v1` e faça uma reserva com o mouse. Funciona. Parece pronta.
+Abra `#/v1` e faça uma reserva com o mouse: Laboratório 101, 21/09, **15:00**,
+responsável preenchido. Funciona. Parece pronta.
+
+Não use o horário padrão (08:00 já está ocupado e a reserva seria recusada) nem
+as 10:00 (ficam livres para a parte 6).
 
 Este é o ponto da apresentação inteira: **a versão ruim não parece ruim.**
 
@@ -126,7 +130,7 @@ Leia os números na ordem em que saem:
 ```
 Lighthouse    v1  78/100                    v2  100/100
 axe-core      v1  3 violações / 8 elem      v2  0
-Tarefa        v1  IMPOSSÍVEL (22 paradas)   v2  CONCLUÍDA (6 paradas)
+Tarefa        v1  IMPOSSÍVEL (40 Tabs)      v2  CONCLUÍDA (9 Tabs)
 ```
 
 Depois explique por que os dois primeiros não batem entre si: o Lighthouse
@@ -153,6 +157,11 @@ acessível; ali não há botão, há uma `div`, e `div` não precisa ser focáve
 Para o motor, é conteúdo estático comum. **Falso negativo por ausência**: a
 verificação passou porque o elemento que seria verificado não existe.
 
+Prova direta: `npm run auditoria:experimento` mede a v1 corrigida só no que as
+ferramentas apontam (rótulos, contraste e um título; 8 ajustes, a `div` fica).
+Lighthouse 100, axe zero, tarefa por teclado impossível. Nota máxima num
+sistema que parte das pessoas não consegue usar.
+
 Foi isso que motivou a quarta medição — que não pergunta "que regra foi
 violada" e sim "a pessoa conclui a tarefa?". Cerca de cinquenta linhas pegaram
 o que dois motores maduros não pegam.
@@ -167,23 +176,32 @@ perguntas que ela faz.**
 
 *Slide 17.*
 
-Com a reserva das 08:00 às 10:00 na tela, selecione 10:00 como início.
+Recarregue a página (F5) antes: uma reserva feita na demonstração anterior muda o
+contador. Laboratório 101, dia 21/09, responsável preenchido.
 
-- O aviso diz "2 de 6 horários indisponíveis": conta o 10:00 como ocupado.
-- A lista de horários só marca o 08:00 como ocupado, e o envio aceita a reserva às 10:00.
-- Na v2, com os mesmos dados, o aviso diz "1 de 6".
+Nenhum texto da tela diz "10:00 indisponível". A contradição é numérica e
+precisa ser mostrada **antes** de reservar:
 
-Recarregue a página (F5) antes: uma reserva feita na demonstração anterior muda o contador.
+- A lista de horários marca só 08:00 como ocupado.
+- O contador, em cinza claro acima do botão (selecione o texto para destacar no
+  projetor), diz "2 de 6 horários indisponíveis". A tela mostra um e conta dois,
+  sem dizer qual é o segundo.
+- Escolha 10:00 e reserve: o sistema aceita, e está certo — encostar não é
+  sobrepor. O erro é do contador, que conta as 10:00.
+- Na v2, com os mesmos dados, o contador diz "1 de 6".
 
 Mostre as três cópias da regra em `ReservaV1.jsx` e aponte o `<=` da terceira.
 Rode `npm test` e mostre `divergencia.test.js` fixando o comportamento.
 
-Em IHC: o sistema ensina um modelo mental e depois o contradiz — a pessoa não
-sabe em qual informação confiar.
+Em IHC: a tela mostra um horário ocupado e anuncia dois — a pessoa não sabe em
+qual informação confiar.
 
 Em Qualidade: nenhuma auditoria de acessibilidade tem como ver isso. Só um
-teste que conheça a regra de negócio — e ele só foi possível porque a v2
-extraiu a regra para um módulo isolado.
+teste que conheça a regra de negócio. Na v2 os testes chamam a função real;
+trocar `<` por `<=` nela derruba 3 dos 19 testes (teste de mutação). Na v1 o
+teste teve de reproduzir as três cópias, porque a regra está presa na tela.
+
+Feche com o dado da GitClear da Parte 1: é o código copiado que eles mediram.
 
 Frase que resume: *trocar `<=` por `<` corrige o sintoma; a causa é existirem
 três cópias.*
@@ -226,10 +244,20 @@ de interação: a tarefa se conclui, a que custo de navegação, com que retorno
 que não medimos — satisfação, carga cognitiva, vocabulário — exigiria teste com
 usuários, e dizemos isso no documento.
 
-**"Por que 22 paradas de foco na v1 e 6 na v2?"**
-Na v2 são seis paradas: os seis campos, terminando no botão. Na v1 o foco
-percorre 22 elementos sem nunca chegar ao acionador — o ciclo recomeça. O
-número não é só esforço, é evidência de que não há caminho.
+**"Por que 40 Tabs?"**
+É o limite que a auditoria tenta. A página da v1 tem 8 elementos que recebem
+foco; em 40 Tabs o foco dá mais de quatro voltas e nunca para no botão. Na v2
+são 9 Tabs do topo até o botão.
+
+**"Como vocês sabem que a nota 100 não pegaria o botão?"**
+Medimos: `npm run auditoria:experimento`. A v1 só com rótulos, contraste e
+título corrigidos tira Lighthouse 100 e axe zero, e a tarefa continua
+impossível. O próprio Lighthouse lista "controles interativos acessíveis pelo
+teclado" como verificação manual, fora da nota.
+
+**"Os 19 testes são todos da v2?"**
+16 testam a regra da v2 chamando a função real. 3 reproduzem as cópias da v1 e
+provam que uma delas diverge.
 
 **"Por que não usaram integração contínua?"**
 A porta de qualidade é o código de saída de `npm run auditoria` — mesma função,

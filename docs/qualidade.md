@@ -97,8 +97,8 @@ elemento que seria verificado não existe. Foi por isso que a auditoria ganhou
 uma medição que não olha para regras, e sim para a tarefa:
 
 ```
-v1: recebe foco=false   Tab=false   tarefa: IMPOSSIVEL   (22 paradas de foco)
-v2: recebe foco=true    Tab=true    tarefa: CONCLUIDA    (6 paradas de foco)
+v1: recebe foco=false   Tab=false   tarefa: IMPOSSIVEL   (40 Tabs, 8 elementos com foco, nunca o botao)
+v2: recebe foco=true    Tab=true    tarefa: CONCLUIDA    (9 Tabs)
 ```
 
 Cerca de cinquenta linhas de verificação capturaram o que dois motores maduros
@@ -106,6 +106,25 @@ não capturam. A lição não é que as ferramentas são ruins — elas acertara
 que se propõem a verificar. É que a cobertura de uma ferramenta é definida pelas
 perguntas que ela faz, e nenhuma delas pergunta "a pessoa consegue concluir a
 tarefa sem mouse?".
+
+### Experimento: a v1 corrigida só no que as ferramentas apontam
+
+Para confirmar que as notas não enxergam o botão, `src/v1-ajustada/` copia a v1
+e corrige exatamente o que axe e Lighthouse reprovaram: `aria-label` nos seis
+campos, o contraste do texto auxiliar e o `h4` que vira `h2`. Oito ajustes. O
+"botão" continua sendo uma `<div onClick>`.
+
+```
+npm run auditoria:experimento
+
+Lighthouse (acessibilidade): 100/100
+axe-core: 0 violacoes, 0 elementos
+Tarefa so com teclado: IMPOSSIVEL   (40 Tabs, 8 elementos diferentes com foco, nunca o botao)
+```
+
+Nota máxima, zero violações e a tarefa continua impossível. O próprio
+Lighthouse lista "Interactive controls are keyboard focusable" entre os itens
+que manda verificar à mão, fora da nota; o script imprime essa lista.
 
 Daí a diferença de natureza entre os instrumentos: axe e Lighthouse verificam
 **conformidade** (que regra foi violada); a execução de tarefa verifica
@@ -116,13 +135,15 @@ desenvolvida em [`ihc.md`](ihc.md).
 
 A regra de conflito duplicada em três pontos da v1, com a terceira cópia
 divergente, não é um problema de interface. Com uma reserva das 08:00 às 10:00
-já existente, o contador anuncia as 10:00 como indisponível enquanto o envio
-aceita a mesma reserva. A tela responde duas coisas diferentes para a mesma
-pergunta.
+já existente, a lista marca só 08:00 como ocupado e o envio aceita uma reserva
+às 10:00, corretamente; o contador diz "2 de 6 horários indisponíveis", porque
+a cópia dele conta as 10:00. A tela responde duas coisas diferentes para a
+mesma pergunta.
 
 Nenhuma auditoria de acessibilidade tem como detectar isso. Só um teste que
-conheça a regra de negócio — e ele só pôde ser escrito porque a regra foi
-extraída para um módulo isolado na v2.
+conheça a regra de negócio. Na v1 a regra está presa dentro da tela, e o teste
+que prova a divergência teve de reproduzir as três cópias; na v2 os testes
+chamam a função real, e trocar `<` por `<=` nela derruba 3 dos 19 testes.
 
 ## Porta de qualidade
 

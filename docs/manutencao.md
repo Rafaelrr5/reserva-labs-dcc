@@ -19,15 +19,24 @@ Na v1 a verificação de conflito aparece três vezes: na validação do envio, 
 marcação de horário ocupado e no contador de indisponíveis. As duas primeiras
 usam `<`, a terceira usa `<=`.
 
-O efeito é observável. Com uma reserva das 08:00 às 10:00 já registrada, um
-pedido para as 10:00:
+O efeito é observável, mas discreto. Com uma reserva das 08:00 às 10:00 já
+registrada, a lista de horários marca só 08:00 como ocupado e o envio aceita uma
+reserva às 10:00 — o que está certo, porque encostar não é sobrepor. O contador
+de indisponíveis, porém, conta as 10:00:
 
 ```
-10:00 dur=2 -> envio: aceita     contador: BLOQUEIA     <<< DIVERGE
+10:00 dur=2 -> lista: livre   envio: aceita   contador: indisponivel   <<< DIVERGE
+tela:          lista com 1 horario ocupado    contador "2 de 6 horarios indisponiveis"
 ```
 
-A mesma tela dá duas respostas para a mesma pergunta. Isso está fixado em
-`src/v1/divergencia.test.js`.
+Nenhum texto da tela diz "10:00 indisponível". A contradição aparece como
+números que não batem: a lista mostra um ocupado, o contador anuncia dois, e a
+tela não diz qual é o segundo. A cópia errada é a do contador. Isso está fixado
+em `src/v1/divergencia.test.js`.
+
+Se a cópia com `<=` estivesse no envio, e não no contador, o defeito seria
+grave: aulas consecutivas seriam recusadas. Com três cópias, qual delas tem o
+erro é sorte.
 
 **Por que a duplicação é o problema, e não o `<=`.** Trocar `<=` por `<` na
 terceira cópia corrigiria o sintoma e deixaria a causa intacta: na próxima
@@ -41,7 +50,14 @@ perguntas da tela a consultam. Divergir deixou de ser possível.
 unidade — está presa dentro de um componente React, misturada com estado e
 apresentação. Testá-la exigiria renderizar a tela, preencher campos e ler o
 resultado: lento, frágil e indireto. Extraída, virou função pura com 16 casos
-que rodam em 41 ms, cobrindo bordas que ninguém testaria pela interface.
+que rodam em milissegundos, cobrindo bordas que ninguém testaria pela interface.
+Para provar a divergência da v1, `divergencia.test.js` teve de reproduzir as
+três cópias dentro do teste — mais uma cópia, justamente porque a regra não
+pode ser chamada de fora da tela.
+
+**Os testes verificam a regra de verdade (teste de mutação).** Trocando `<` por
+`<=` em `haSobreposicao`, 3 dos 19 testes falham: o caso de borda de
+`conflito.test.js` e dois de `divergencia.test.js`.
 
 Isto é um argumento de manutenção, não de teste: **código difícil de testar é
 código difícil de mudar com segurança**. A extração não foi feita para permitir

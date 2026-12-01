@@ -27,7 +27,8 @@ A confirmação da reserva é um `<div onClick>` estilizado. Funciona no mouse e
 falha no teclado: não recebe foco por Tab, não responde a Enter nem Espaço, e
 não é anunciado como controle acionável.
 
-Detectado por: `button-name` / `nested-interactive` na auditoria em navegador.
+Detectado por (previsto): `button-name` / `nested-interactive` na auditoria em navegador.
+Na prática nenhuma ferramenta detectou; ver `qualidade.md`, terceiro limite.
 Não detectado por: teste funcional que clica por coordenada ou por `testid` —
 esse passa normalmente.
 
